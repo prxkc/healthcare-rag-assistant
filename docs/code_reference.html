@@ -372,6 +372,15 @@
                 </ol>
             </li>
             <li><a href="#s-cicd">CI/CD — GitHub Actions</a></li>
+            <li><a href="#s-setup">Setup &amp; Testing Guide</a>
+                <ol class="sub">
+                    <li><a href="#s-setup-local">Local setup (no Docker)</a></li>
+                    <li><a href="#s-setup-docker">Running with Docker Compose</a></li>
+                    <li><a href="#s-setup-env">Environment variables</a></li>
+                    <li><a href="#s-testing-manual">Manual testing walkthrough</a></li>
+                    <li><a href="#s-testing-auto">Automated test suite</a></li>
+                </ol>
+            </li>
             <li><a href="#s-design">Design Notes</a></li>
             <li><a href="#s-ai">AI Usage Disclosure</a></li>
         </ol>
@@ -1613,29 +1622,263 @@ jobs:
           cache-to: type=gha,mode=max
           target: runtime</code></pre>
 
+    <!-- ═══════════════════════════════════════════════════════ SETUP & TESTING ══ -->
+    <h2 id="s-setup">7. Setup &amp; Testing Guide</h2>
+    <span class="section-label">Getting the service running and verifying everything works</span>
+
+    <h3 id="s-setup-local">7.1 Local setup (no Docker)</h3>
+    <p>Clone the repository, create a virtual environment, install dependencies, and start the development server.</p>
+    <pre><code class="language-bash">git clone &lt;repo-url&gt;
+cd healthcare-rag-assistant
+cp .env.example .env        # Edit .env and set a real API_KEY
+
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+uvicorn app.main:app --reload</code></pre>
+    <p>Wait for the line <code>INFO: Application startup complete.</code> before sending requests.
+        The interactive Swagger UI is at <strong>http://localhost:8000/docs</strong> and ReDoc at
+        <strong>http://localhost:8000/redoc</strong>.</p>
+
+    <h3 id="s-setup-docker">7.2 Running with Docker Compose</h3>
+    <p>If you prefer a containerised setup, Docker Compose handles the build and runtime in one command.</p>
+    <pre><code class="language-bash">docker compose up --build</code></pre>
+    <p>The API is then available at <strong>http://localhost:8000</strong>. The FAISS index is persisted to a named
+        Docker volume so data survives container restarts.</p>
+
+    <h3 id="s-setup-env">7.3 Environment variables</h3>
+    <p>All configuration is driven by environment variables (loaded from <code>.env</code> locally). The table below
+        lists every knob available.</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Variable</th>
+                <th>Default</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>API_KEY</code></td>
+                <td><em>(required)</em></td>
+                <td>Secret key for the <code>X-API-Key</code> header</td>
+            </tr>
+            <tr>
+                <td><code>GEMINI_API_KEY</code></td>
+                <td><em>(optional)</em></td>
+                <td>Enables real Gemini LLM; mock used when absent</td>
+            </tr>
+            <tr>
+                <td><code>GEMINI_MODEL</code></td>
+                <td><code>gemini-flash-lite-latest</code></td>
+                <td>Gemini model ID</td>
+            </tr>
+            <tr>
+                <td><code>EMBEDDING_MODEL</code></td>
+                <td><code>paraphrase-multilingual-MiniLM-L12-v2</code></td>
+                <td>HuggingFace sentence-transformer model</td>
+            </tr>
+            <tr>
+                <td><code>FAISS_INDEX_PATH</code></td>
+                <td><code>./data/faiss.index</code></td>
+                <td>Path to persist the FAISS index</td>
+            </tr>
+            <tr>
+                <td><code>FAISS_METADATA_PATH</code></td>
+                <td><code>./data/metadata.json</code></td>
+                <td>Path to persist document metadata</td>
+            </tr>
+            <tr>
+                <td><code>TOP_K</code></td>
+                <td><code>3</code></td>
+                <td>Number of retrieval results to return</td>
+            </tr>
+            <tr>
+                <td><code>TRANSLATION_BACKEND</code></td>
+                <td><code>mock</code></td>
+                <td><code>"mock"</code> or <code>"google"</code></td>
+            </tr>
+            <tr>
+                <td><code>CORS_ORIGINS</code></td>
+                <td><code>*</code></td>
+                <td>Comma-separated list of allowed origins</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3 id="s-testing-manual">7.4 Manual testing walkthrough</h3>
+    <p>Export the API key once to avoid repeating it in every command.</p>
+    <pre><code class="language-bash">export KEY=&lt;your-api-key&gt;</code></pre>
+
+    <h4>Health check</h4>
+    <pre><code class="language-bash">curl -s http://127.0.0.1:8000/health | python3 -m json.tool
+# Expected: {"status": "ok", "service": "healthcare-rag-assistant"}</code></pre>
+
+    <h4>Ingesting documents</h4>
+    <p>Upload <code>.txt</code> files in English or Japanese. Language is auto-detected and the text is chunked and
+        embedded into the FAISS index.</p>
+    <pre><code class="language-bash"># English document
+curl -s -X POST http://127.0.0.1:8000/ingest \
+  -H "X-API-Key: $KEY" \
+  -F "file=@diabetes.txt" | python3 -m json.tool
+
+# Japanese document
+curl -s -X POST http://127.0.0.1:8000/ingest \
+  -H "X-API-Key: $KEY" \
+  -F "file=@hypertension_ja.txt" | python3 -m json.tool</code></pre>
+    <div class="note">Each response returns a unique <code>doc_id</code>, the <code>detected_language</code>, and the
+        <code>chunk_count</code>. Uploading the same file twice produces different IDs.</div>
+
+    <h4>Semantic retrieval</h4>
+    <p>Query the knowledge base and verify the correct document ranks first.</p>
+    <pre><code class="language-bash"># English query — should rank diabetes.txt first
+curl -s -X POST http://127.0.0.1:8000/retrieve \
+  -H "X-API-Key: $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "HbA1c metformin SGLT-2 blood glucose diabetes"}' \
+  | python3 -m json.tool
+
+# Japanese query — should surface Japanese hypertension doc
+curl -s -X POST http://127.0.0.1:8000/retrieve \
+  -H "X-API-Key: $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "高血圧 ACE阻害薬 血圧管理"}' \
+  | python3 -m json.tool</code></pre>
+
+    <h4>Full RAG generation</h4>
+    <p>Retrieve context and synthesise a clinical answer. Use <code>output_language</code> to force English or
+        Japanese output.</p>
+    <pre><code class="language-bash"># English answer
+curl -s -X POST http://127.0.0.1:8000/generate \
+  -H "X-API-Key: $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "What is the first-line treatment for type 2 diabetes?"}' \
+  | python3 -m json.tool
+
+# Force Japanese output
+curl -s -X POST http://127.0.0.1:8000/generate \
+  -H "X-API-Key: $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "What is the blood pressure target for high-risk patients?", "output_language": "ja"}' \
+  | python3 -m json.tool</code></pre>
+
+    <h4>Error cases</h4>
+    <p>Confirm the API rejects invalid requests with the correct HTTP status codes.</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Scenario</th>
+                <th>Expected code</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Missing <code>X-API-Key</code> header</td>
+                <td><code>403</code></td>
+            </tr>
+            <tr>
+                <td>Wrong API key</td>
+                <td><code>403</code></td>
+            </tr>
+            <tr>
+                <td>Empty query string</td>
+                <td><code>422</code></td>
+            </tr>
+            <tr>
+                <td>Query exceeding 1 000 characters</td>
+                <td><code>422</code></td>
+            </tr>
+            <tr>
+                <td>Non-<code>.txt</code> file upload</td>
+                <td><code>422</code></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h4>What to verify in responses</h4>
+    <table>
+        <thead>
+            <tr>
+                <th>Field</th>
+                <th>What to check</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>detected_language</code></td>
+                <td><code>"en"</code> for English files, <code>"ja"</code> for Japanese</td>
+            </tr>
+            <tr>
+                <td><code>similarity_score</code></td>
+                <td>Between <code>0.0</code> and <code>1.0</code>; top result should match the query topic</td>
+            </tr>
+            <tr>
+                <td><code>total_results</code></td>
+                <td>Should be <code>3</code> after ingesting 3+ documents</td>
+            </tr>
+            <tr>
+                <td><code>output_language</code></td>
+                <td>Matches the requested language or auto-detected query language</td>
+            </tr>
+            <tr>
+                <td><code>answer</code></td>
+                <td>Contains <code>[MOCK:JA]</code> prefix when translating to Japanese without Gemini</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3 id="s-testing-auto">7.5 Automated test suite</h3>
+    <p>The project ships with a comprehensive pytest suite. Tests use an in-memory FAISS index and a mock translator,
+        so no network access or API keys are needed.</p>
+    <pre><code class="language-bash"># Run all tests with verbose output
+pytest tests/ -v
+
+# With coverage report
+pytest tests/ -v --cov=app --cov-report=term-missing
+
+# Individual test files
+pytest tests/test_ingest.py -v
+pytest tests/test_retrieve.py -v
+pytest tests/test_generate.py -v
+pytest tests/test_health.py -v
+pytest tests/test_helpers.py -v
+pytest tests/test_language.py -v
+
+# Generate XML coverage for CI upload
+pytest tests/ -v --cov=app --cov-report=term-missing --cov-report=xml:coverage.xml</code></pre>
+
     <!-- ═══════════════════════════════════════════════════════ DESIGN NOTES ══ -->
-    <h2 id="s-design">7. Design Notes</h2>
+    <h2 id="s-design">8. Design Notes</h2>
     <span class="section-label">Scalability, modularity, and where this could go from here</span>
 
-    <p>The architecture was built around a pretty deliberate layering principle: routers handle HTTP concerns and
-        nothing else, services own the domain logic, and the FAISS/metadata layer is isolated behind a single
-        <code>VectorStore</code> class. That makes it straightforward to swap out pieces — if you wanted to replace
-        FAISS with Pinecone or Weaviate, that's a one-class change, and nothing in the routers has to know about it.
-        Same goes for the translation and LLM backends; they're pluggable by design, and the <code>mock</code> fallback
-        means the full pipeline actually runs in CI without any API keys.
+
+
+
+    <p>When structuring this project, my main focus was keeping the architecture modular and the different layers
+        loosely coupled. The routing layer is kept intentionally thin, it doesn't need to know how FAISS operates or
+        whether we're talking to Gemini or a mock LLM. All of that business logic is tucked away behind dedicated
+        service classes. This setup makes the codebase highly maintainable, if we ever decide to swap out the
+        translation backend or switch from local sentence-transformers to an API-based embedding model, we only need to
+        touch a single service file without rewriting any core API logic. I also made sure to offload heavy operations,
+        like generating embeddings, to separate threads <code>(asyncio.to_thread)</code> so the main FastAPI event loop
+        doesn't get blocked when handling concurrent requests.
     </p>
 
-    <p>In terms of scaling, the obvious bottleneck is that FAISS lives in-process and on a local volume, which means a
-        single writer and no replica-safe reads out of the box. The current setup works fine as a single-replica
-        container, but to scale horizontally you'd want to move to a standalone vector database and back the data volume
-        with something network-attached. The embedding model being pre-baked into the Docker image was a conscious
-        tradeoff — cold starts are faster and you get air-gapped deployments for free, but it bloats the image. For
-        something like a hospital deployment where security constraints often mean no outbound internet, that's usually
-        the right call. If image size ever became a real concern, you could mount the model weights as a volume from a
-        shared artifact store instead.</p>
+    <p>That said, there are a few deliberate trade-offs in this initial version that I would want to address before
+        taking it to production. The most notable limitation is how the text is processed: the current
+        <code>chunk_text()</code> function splits strings based on spaces. While that works perfectly for English,
+        Japanese doesn't use spaces between words, meaning the chunking for Japanese documents isn't optimal right now.
+        In a real-world scenario, I'd replace this with a proper NLP tokenizer, perhaps pulling in a specialized
+        Japanese segmenter like MeCab or using LangChain's recursive character splitter. On the infrastructure side,
+        relying on a local, file-backed FAISS index prevents true horizontal scaling across multiple containers. To
+        scale this up, the next logical steps would be migrating to a dedicated vector database (like Qdrant or Milvus)
+        and moving the document ingestion process into a background worker queue (like Celery) so that processing heavy
+        medical files doesn't cause HTTP timeouts.
+    </p>
 
     <!-- ═══════════════════════════════════════════════════════ AI DISCLOSURE ══ -->
-    <h2 id="s-ai">8. AI Usage Disclosure</h2>
+    <h2 id="s-ai">9. AI Usage Disclosure</h2>
     <span class="section-label">Honest account of where AI assistance was used in this project</span>
 
     <p>AI tools were used in the following areas of this project:</p>
@@ -1649,9 +1892,10 @@ jobs:
         <li><strong>Scattered debugging assistance</strong> — AI was occasionally consulted during debugging, primarily
             for quick lookups and error interpretation rather than writing code.</li>
     </ul>
-    <p>The core work — understanding the requirements, making architectural decisions, building the RAG pipeline design,
+    <p>The core work, understanding the requirements, making architectural decisions, building the RAG pipeline design,
         working through the FAISS integration, choosing the embedding model, and ensuring the service actually functions
-        correctly end-to-end — was done by me. AI was a tool, not a co-author on the substance of the solution.</p>
+        correctly end-to-end was done by me. I used AI where it was obvious that it would be efficient and make it easy
+        for to work on the main logic of the application.</p>
 
 </body>
 
