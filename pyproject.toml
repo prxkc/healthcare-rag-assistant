@@ -1,0 +1,50 @@
+[tool.ruff]
+# Target Python 3.11 syntax — matches the Dockerfile base image.
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # Pyflakes (unused imports, undefined names, etc.)
+    "I",    # isort — import ordering
+    "B",    # flake8-bugbear — common mistakes and anti-patterns
+    "UP",   # pyupgrade — modern Python idioms
+    "N",    # pep8-naming conventions
+    "S",    # flake8-bandit — basic security checks
+    "ANN",  # flake8-annotations — type annotation enforcement
+    "RUF",  # Ruff-specific rules
+]
+ignore = [
+    # ANN101 / ANN102: self / cls annotations — too noisy, not useful.
+    "ANN101",
+    "ANN102",
+    # ANN401: disallow Any — acceptable in middleware catch-alls.
+    "ANN401",
+    # S101: use of assert — only appears in tests, not production code.
+    "S101",
+    # B008: function calls in default arguments — FastAPI's Depends() pattern.
+    "B008",
+    # ANN201/ANN202: missing return type for public/private functions —
+    # FastAPI route functions have implicit return types via response_model.
+    "ANN201",
+    "ANN202",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests have less strict requirements (no annotations on fixtures, etc.)
+"tests/**" = ["ANN", "S", "N"]
+
+[tool.ruff.lint.isort]
+# Place first-party imports (app.*) after third-party; match the project style.
+known-first-party = ["app"]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/__init__.py", "app/**/__init__.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+fail_under = 70

@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Healthcare RAG Assistant — Code Reference</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());</script>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: "Georgia", "Times New Roman", serif;
+            font-size: 13.5px;
+            line-height: 1.75;
+            color: #1c1c1c;
+            background: #fff;
+            padding: 52px 60px;
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        /* ── Cover ── */
+        .cover {
+            border-bottom: 2px solid #1c1c1c;
+            padding-bottom: 32px;
+            margin-bottom: 40px;
+        }
+
+        .cover h1 {
+            font-family: "Georgia", "Times New Roman", serif;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            margin-bottom: 6px;
+        }
+
+        .cover .subtitle {
+            font-size: 13px;
+            color: #555;
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+
+        .cover-meta {
+            font-size: 12px;
+            color: #444;
+            border-top: 1px solid #ddd;
+            padding-top: 14px;
+            margin-top: 14px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 32px;
+        }
+
+        .cover-meta span {
+            font-weight: 600
+        }
+
+        /* ── Headings ── */
+        h2 {
+            font-family: "Georgia", "Times New Roman", serif;
+            font-size: 17px;
+            font-weight: 700;
+            margin: 52px 0 14px;
+            padding-bottom: 5px;
+            border-bottom: 1.5px solid #1c1c1c;
+            page-break-after: avoid;
+        }
+
+        h3 {
+            font-family: "Georgia", "Times New Roman", serif;
+            font-size: 14px;
+            font-weight: 700;
+            margin: 28px 0 8px;
+            page-break-after: avoid;
+        }
+
+        h4 {
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #333;
+            margin: 20px 0 6px;
+            page-break-after: avoid;
+        }
+
+        /* ── Body text ── */
+        p {
+            margin: 0 0 12px
+        }
+
+        ul,
+        ol {
+            margin: 0 0 12px;
+            padding-left: 22px
+        }
+
+        li {
+            margin-bottom: 3px
+        }
+
+        /* ── Table of Contents ── */
+        .toc {
+            border: 1px solid #ddd;
+            padding: 22px 28px;
+            margin-bottom: 8px;
+            background: #fafafa;
+        }
+
+        .toc-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 14px;
+            color: #333;
+        }
+
+        .toc ol {
+            counter-reset: toc-main;
+            list-style: none;
+            padding: 0
+        }
+
+        .toc>ol>li {
+            counter-increment: toc-main;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .toc>ol>li::before {
+            content: counter(toc-main)". ";
+            font-weight: 700;
+            margin-right: 4px;
+        }
+
+        .toc a {
+            color: #1c1c1c;
+            text-decoration: none;
+            border-bottom: 1px dotted #999
+        }
+
+        .toc a:hover {
+            border-bottom-color: #1c1c1c
+        }
+
+        .toc .sub {
+            list-style: none;
+            padding-left: 18px;
+            margin-top: 4px;
+            counter-reset: toc-sub
+        }
+
+        .toc .sub li {
+            counter-increment: toc-sub;
+            font-size: 12px;
+            margin-bottom: 2px;
+            color: #444
+        }
+
+        .toc .sub li::before {
+            content: counter(toc-main)"." counter(toc-sub)" ";
+            color: #888;
+            margin-right: 2px
+        }
+
+        /* ── Code blocks ── */
+        pre {
+            border: 1px solid #e0e0e0;
+            border-radius: 3px;
+            overflow-x: auto;
+            margin: 0 0 18px;
+            page-break-inside: avoid;
+            background: #f9f9f9;
+        }
+
+        pre code {
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 11.5px;
+            line-height: 1.55;
+            display: block;
+            padding: 16px 18px;
+            background: transparent !important;
+        }
+
+        /* ── Inline code ── */
+        code:not(pre code) {
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 12px;
+            background: #f0f0f0;
+            border: 1px solid #e0e0e0;
+            border-radius: 2px;
+            padding: 1px 5px;
+        }
+
+        /* ── Tables ── */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            margin: 0 0 18px;
+        }
+
+        th {
+            background: #f0f0f0;
+            font-weight: 700;
+            text-align: left;
+            padding: 7px 10px;
+            border: 1px solid #d0d0d0;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 11.5px;
+        }
+
+        td {
+            padding: 6px 10px;
+            border: 1px solid #d0d0d0;
+            vertical-align: top
+        }
+
+        tr:nth-child(even) td {
+            background: #fafafa
+        }
+
+        /* ── Endpoint badge ── */
+        .endpoint {
+            display: inline-block;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 12px;
+            background: #1c1c1c;
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 2px;
+            margin-right: 6px;
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 10.5px;
+            font-family: Consolas, "Courier New", monospace;
+            padding: 1px 6px;
+            border-radius: 2px;
+            font-weight: 700;
+            margin-right: 4px;
+        }
+
+        .badge-post {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb
+        }
+
+        .badge-get {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb
+        }
+
+        /* ── Note/info boxes ── */
+        .note {
+            border-left: 3px solid #888;
+            padding: 10px 14px;
+            background: #fafafa;
+            font-size: 12.5px;
+            margin: 0 0 16px;
+            color: #444;
+        }
+
+        /* ── Section label ── */
+        .section-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #888;
+            display: block;
+            margin-bottom: 20px;
+            margin-top: -10px;
+        }
+
+        /* ── Diagram ── */
+        .diagram pre code {
+            font-size: 11px;
+            background: #fafafa !important;
+        }
+
+        /* ── Print ── */
+        @media print {
+            body {
+                padding: 20px 24px;
+                font-size: 12px
+            }
+
+            h2 {
+                margin-top: 36px
+            }
+
+            pre {
+                page-break-inside: avoid
+            }
+
+            .toc {
+                page-break-after: always
+            }
+
+            .cover {
+                page-break-after: always
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ═══════════════════════════════════════════════════════ COVER ══ -->
+    <div class="cover">
+        <h1>Healthcare RAG Assistant</h1>
+        <p class="subtitle">Code Reference &amp; Technical Documentation</p>
+        <div class="cover-meta">
+            <div><span>Project:</span> healthcare-rag-assistant</div>
+            <div><span>Stack:</span> FastAPI · FAISS · Gemini · Python 3.11</div>
+            <div><span>Date:</span> 28 February, 2026</div>
+            <div><span>Author:</span> Shakil Islam Shanto</div>
+            <div><span>Repository:</span> <a
+                    href="https://github.com/prxkc/healthcare-rag-assistant">prxkc/healthcare-rag-assistant</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ TOC ══ -->
+    <div class="toc" id="toc">
+        <div class="toc-title">Table of Contents</div>
+        <ol>
+            <li><a href="#s-overview">Project Overview</a></li>
+            <li><a href="#s-structure">Project Structure</a>
+                <ol class="sub">
+                    <li><a href="#s-structure">Directory tree</a></li>
+                    <li><a href="#s-diagram">Component diagram</a></li>
+                </ol>
+            </li>
+            <li><a href="#s-api">API Reference</a>
+                <ol class="sub">
+                    <li><a href="#s-env">Environment configuration</a></li>
+                    <li><a href="#s-config">app/config.py</a></li>
+                    <li><a href="#s-deps">app/dependencies.py</a></li>
+                    <li><a href="#s-middleware">app/middleware.py</a></li>
+                    <li><a href="#s-main">app/main.py</a></li>
+                    <li><a href="#s-schemas">app/models/schemas.py</a></li>
+                    <li><a href="#s-helpers">app/utils/helpers.py</a></li>
+                    <li><a href="#s-embedding">app/services/embedding.py</a></li>
+                    <li><a href="#s-language">app/services/language.py</a></li>
+                    <li><a href="#s-vectorstore">app/services/vector_store.py</a></li>
+                    <li><a href="#s-generator">app/services/generator.py</a></li>
+                    <li><a href="#s-ingest">app/routers/ingest.py</a></li>
+                    <li><a href="#s-retrieve">app/routers/retrieve.py</a></li>
+                    <li><a href="#s-generate">app/routers/generate.py</a></li>
+                </ol>
+            </li>
+            <li><a href="#s-endpoints">HTTP Endpoints Summary</a></li>
+            <li><a href="#s-deployment">Deployment</a>
+                <ol class="sub">
+                    <li><a href="#s-docker">Dockerfile</a></li>
+                    <li><a href="#s-compose">docker-compose.yml</a></li>
+                </ol>
+            </li>
+            <li><a href="#s-cicd">CI/CD — GitHub Actions</a></li>
+            <li><a href="#s-design">Design Notes</a></li>
+            <li><a href="#s-ai">AI Usage Disclosure</a></li>
+        </ol>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ OVERVIEW ══ -->
+    <h2 id="s-overview">1. Project Overview</h2>
+    <span class="section-label">Background</span>
+    <p>The Healthcare RAG Assistant is a production-style REST API built with FastAPI. It implements a
+        Retrieval-Augmented Generation pipeline that accepts plain-text medical documents (English or Japanese), indexes
+        them into a FAISS vector store via a multilingual sentence-transformer embedding model, and answers clinical
+        questions by retrieving the most semantically relevant passages and forwarding them — with the query — to Google
+        Gemini for answer synthesis.</p>
+    <p>The service is fully containerised, stateless beyond the persisted FAISS index, and ships with a three-stage CI
+        pipeline (lint → test → Docker build) via GitHub Actions.</p>
+
+    <!-- ═══════════════════════════════════════════════════════ STRUCTURE ══ -->
+    <h2 id="s-structure">2. Project Structure</h2>
+    <span class="section-label">Repository layout</span>
+    <div class="diagram">
+        <pre><code class="language-plaintext">healthcare-rag-assistant/
+├── app/
+│   ├── __init__.py
+│   ├── config.py            ← Pydantic-settings, lru_cache singleton
+│   ├── dependencies.py      ← API-key FastAPI dependency
+│   ├── main.py              ← App factory, lifespan, middleware wiring
+│   ├── middleware.py        ← Request logging, exception handlers
+│   ├── models/
+│   │   ├── __init__.py
+│   │   └── schemas.py       ← Pydantic request/response models
+│   ├── routers/
+│   │   ├── __init__.py
+│   │   ├── generate.py      ← POST /generate
+│   │   ├── ingest.py        ← POST /ingest
+│   │   └── retrieve.py      ← POST /retrieve
+│   ├── services/
+│   │   ├── __init__.py
+│   │   ├── embedding.py     ← SentenceTransformer wrapper
+│   │   ├── generator.py     ← Gemini client + mock fallback
+│   │   ├── language.py      ← langdetect + translator backends
+│   │   └── vector_store.py  ← FAISS index + JSON metadata sidecar
+│   └── utils/
+│       ├── __init__.py
+│       └── helpers.py       ← chunk_text, generate_doc_id, sanitise_filename
+├── data/
+│   ├── faiss.index          ← Runtime-generated; git-ignored
+│   └── metadata.json        ← Runtime-generated; git-ignored
+├── tests/
+│   └── ...                  ← pytest async integration tests
+├── .github/
+│   └── workflows/
+│       └── ci.yml           ← lint → test → docker build
+├── docs/
+│   └── code_reference.html  ← This document
+├── sample_input/            ← Example .txt files for manual testing
+├── .env.example
+├── docker-compose.yml
+├── Dockerfile
+├── pyproject.toml
+├── pytest.ini
+└── requirements.txt</code></pre>
+    </div>
+
+    <h3 id="s-diagram">Component Diagram</h3>
+    <div class="diagram">
+        <pre><code class="language-plaintext">         HTTP Client
+              │
+              ▼
+    ┌─────────────────────┐
+    │   FastAPI (main.py) │  ← CORSMiddleware, request logger, exc handlers
+    └──────────┬──────────┘
+               │
+       ┌───────┼───────────────┐
+       ▼       ▼               ▼
+  /ingest   /retrieve      /generate
+  (ingest)  (retrieve)     (generate)
+       │       │               │
+       └───────┴───────────────┤
+                               │
+           ┌───────────────────┼───────────────────┐
+           ▼                   ▼                   ▼
+  EmbeddingService       VectorStore        GeneratorService
+  (SentenceTransformer)  (FAISS + JSON)     (Gemini / mock)
+                                                   │
+                                       ┌───────────┴───────────┐
+                                       ▼                       ▼
+                               LanguageDetector           Translator
+                               (langdetect)           (Google / mock)</code></pre>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ API REFERENCE ══ -->
+    <h2 id="s-api">3. API Reference — Source Code</h2>
+    <span class="section-label">All application source files listed in dependency order</span>
+
+    <h3 id="s-env">3.1 Environment Configuration</h3>
+    <h4>.env.example</h4>
+    <pre><code class="language-bash"># ── Authentication ─────────────────────────────────────────────────────────────
+# A random, high-entropy string used to authenticate all API requests.
+# Generate with: python -c "import secrets; print(secrets.token_hex(32))"
+API_KEY=your-api-key-here
+
+# ── Embedding model ────────────────────────────────────────────────────────────
+EMBEDDING_MODEL=paraphrase-multilingual-MiniLM-L12-v2
+
+# ── FAISS persistence ──────────────────────────────────────────────────────────
+FAISS_INDEX_PATH=./data/faiss.index
+FAISS_METADATA_PATH=./data/metadata.json
+
+# ── Retrieval ──────────────────────────────────────────────────────────────────
+TOP_K=3
+
+# ── LLM (Gemini) ───────────────────────────────────────────────────────────────
+# When set, /generate uses the real Gemini API. Leave blank to use the mock.
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-flash-lite-latest
+
+# ── Translation ────────────────────────────────────────────────────────────────
+# Set to "mock" for offline stub or "google" for real Google Translate.
+TRANSLATION_BACKEND=mock
+
+# ── CORS ───────────────────────────────────────────────────────────────────────
+CORS_ORIGINS=*</code></pre>
+
+    <h4>requirements.txt</h4>
+    <pre><code class="language-text"># Web framework
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+
+# Data validation
+pydantic==2.7.1
+pydantic-settings==2.2.1
+
+# ML / Embeddings
+sentence-transformers==3.0.0
+faiss-cpu==1.8.0
+numpy&lt;2
+
+# Language detection
+langdetect==1.0.9
+
+# LLM
+google-genai&gt;=1.0.0
+
+# File handling
+python-multipart==0.0.9
+
+# Testing
+pytest==8.2.0
+pytest-asyncio==0.23.6
+pytest-cov==5.0.0
+coverage[toml]==7.5.1
+httpx==0.27.0
+
+# Linting / formatting
+ruff==0.4.4</code></pre>
+
+    <h3 id="s-config">3.2 app/config.py</h3>
+    <pre><code class="language-python">from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    api_key: str
+
+    embedding_model: str = "paraphrase-multilingual-MiniLM-L12-v2"
+
+    faiss_index_path: str = "./data/faiss.index"
+    faiss_metadata_path: str = "./data/metadata.json"
+
+    top_k: int = 3
+
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-flash-lite-latest"
+
+    translation_backend: str = "mock"
+
+    cors_origins: str = "*"
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+    )
+
+    @property
+    def cors_origins_list(self) -&gt; list[str]:
+        return [o.strip() for o in self.cors_origins.split(",")]
+
+
+@lru_cache
+def get_settings() -&gt; Settings:
+    return Settings()</code></pre>
+
+    <h3 id="s-deps">3.3 app/dependencies.py</h3>
+    <pre><code class="language-python">from fastapi import HTTPException, Security, status
+from fastapi.security.api_key import APIKeyHeader
+
+from app.config import get_settings
+
+api_key_header_scheme = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+
+async def verify_api_key(
+    api_key: str | None = Security(api_key_header_scheme),
+) -&gt; str:
+    settings = get_settings()
+
+    if api_key is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Missing X-API-Key header.",
+        )
+
+    if api_key != settings.api_key:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Invalid API key.",
+        )
+
+    return api_key</code></pre>
+
+    <h3 id="s-middleware">3.4 app/middleware.py</h3>
+    <pre><code class="language-python">import logging
+import time
+import uuid
+from collections.abc import Awaitable, Callable
+
+from fastapi import FastAPI, Request, status
+from fastapi.responses import JSONResponse
+from starlette.responses import Response
+
+logger = logging.getLogger(__name__)
+
+
+async def log_requests(
+    request: Request,
+    call_next: Callable[[Request], Awaitable[Response]],
+) -&gt; Response:
+    request_id = str(uuid.uuid4())[:8]
+    start = time.perf_counter()
+
+    logger.info("→ %s %s [req_id=%s]", request.method, request.url.path, request_id)
+
+    response = await call_next(request)
+
+    elapsed_ms = (time.perf_counter() - start) * 1000
+    logger.info(
+        "← %s %s [req_id=%s] status=%d  %.1f ms",
+        request.method,
+        request.url.path,
+        request_id,
+        response.status_code,
+        elapsed_ms,
+    )
+
+    response.headers["X-Request-ID"] = request_id
+    return response
+
+
+def register_exception_handlers(app: FastAPI) -&gt; None:
+    @app.exception_handler(Exception)
+    async def unhandled_exception_handler(request: Request, exc: Exception) -&gt; JSONResponse:
+        logger.error(
+            "Unhandled exception on %s %s: %s",
+            request.method,
+            request.url.path,
+            exc,
+            exc_info=True,
+        )
+        return JSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            content={
+                "detail": "An unexpected error occurred. Please try again or contact support.",
+                "type": "internal_server_error",
+            },
+        )
+
+    @app.exception_handler(ValueError)
+    async def value_error_handler(request: Request, exc: ValueError) -&gt; JSONResponse:
+        logger.warning("ValueError on %s %s: %s", request.method, request.url.path, exc)
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            content={"detail": str(exc), "type": "value_error"},
+        )</code></pre>
+
+    <h3 id="s-main">3.5 app/main.py</h3>
+    <pre><code class="language-python">import json
+import logging
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from starlette.middleware.base import BaseHTTPMiddleware
+
+from app.config import get_settings
+from app.middleware import log_requests, register_exception_handlers
+from app.routers import generate, ingest, retrieve
+from app.services.embedding import get_embedding_service
+from app.services.vector_store import get_vector_store
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)-8s | %(name)s | %(message)s",
+)
+logger = logging.getLogger(__name__)
+
+
+class UnicodeJSONResponse(JSONResponse):
+    """JSONResponse that emits real Unicode characters instead of \\uXXXX escapes."""
+
+    def render(self, content: object) -&gt; bytes:
+        return json.dumps(
+            content,
+            ensure_ascii=False,
+            allow_nan=False,
+            indent=None,
+            separators=(",", ":"),
+        ).encode("utf-8")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -&gt; AsyncGenerator[None, None]:
+    logger.info("Starting Healthcare RAG Assistant …")
+
+    embedding_svc = get_embedding_service()
+    logger.info("Embedding service ready (dim=%d).", embedding_svc.dimension)
+
+    get_vector_store(dimension=embedding_svc.dimension)
+    logger.info("Vector store ready.")
+
+    yield
+
+    logger.info("Shutting down Healthcare RAG Assistant.")
+
+
+def create_app() -&gt; FastAPI:
+    settings = get_settings()
+
+    app = FastAPI(
+        title="Healthcare Knowledge Assistant",
+        description=(
+            "A RAG-powered backend for retrieving medical guidelines and research "
+            "summaries in English and Japanese."
+        ),
+        version="1.0.0",
+        lifespan=lifespan,
+        docs_url="/docs",
+        redoc_url="/redoc",
+        default_response_class=UnicodeJSONResponse,
+    )
+
+    register_exception_handlers(app)
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins_list,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+    app.add_middleware(BaseHTTPMiddleware, dispatch=log_requests)
+
+    app.include_router(ingest.router)
+    app.include_router(retrieve.router)
+    app.include_router(generate.router)
+
+    @app.get("/health", tags=["System"], summary="Health check")
+    async def health_check() -&gt; dict[str, str]:
+        """Unauthenticated liveness probe for Docker / Kubernetes health checks."""
+        return {"status": "ok", "service": "healthcare-rag-assistant"}
+
+    return app
+
+
+app = create_app()</code></pre>
+
+    <h3 id="s-schemas">3.6 app/models/schemas.py</h3>
+    <pre><code class="language-python">from enum import Enum
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class Language(str, Enum):
+    EN = "en"
+    JA = "ja"
+
+
+class IngestResponse(BaseModel):
+    doc_id: Annotated[
+        str, Field(description="Unique identifier assigned to the ingested document.")
+    ]
+    filename: Annotated[str, Field(description="Original filename of the uploaded document.")]
+    detected_language: Annotated[
+        Language,
+        Field(description="Auto-detected language of the document content."),
+    ]
+    chunk_count: Annotated[
+        int,
+        Field(description="Number of text chunks stored in the vector index.", ge=1),
+    ]
+    message: str = "Document ingested successfully."
+
+
+class RetrieveRequest(BaseModel):
+    query: Annotated[
+        str,
+        Field(
+            description="The search query in English or Japanese.",
+            min_length=1,
+            max_length=1000,
+        ),
+    ]
+
+
+class RetrievedDocument(BaseModel):
+    doc_id: Annotated[str, Field(description="Unique document identifier.")]
+    filename: Annotated[str, Field(description="Source filename.")]
+    chunk_index: Annotated[int, Field(description="Which chunk of the source document this is.")]
+    content: Annotated[str, Field(description="The text content of this chunk.")]
+    similarity_score: Annotated[
+        float,
+        Field(
+            description="Cosine similarity score in [0, 1]. Higher = more relevant.",
+            ge=0.0,
+            le=1.0,
+        ),
+    ]
+    language: Annotated[Language, Field(description="Detected language of this chunk.")]
+
+
+class RetrieveResponse(BaseModel):
+    query: str
+    results: list[RetrievedDocument]
+    total_results: int
+
+
+class GenerateRequest(BaseModel):
+    query: Annotated[
+        str,
+        Field(
+            description="The clinical question in English or Japanese.",
+            min_length=1,
+            max_length=1000,
+        ),
+    ]
+    output_language: Annotated[
+        Language | None,
+        Field(
+            default=None,
+            description=(
+                "Force the response into a specific language. "
+                "If omitted, the response mirrors the query language."
+            ),
+        ),
+    ] = None
+
+
+class GenerateResponse(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+
+    query: str
+    answer: Annotated[str, Field(description="Generated clinical answer.")]
+    output_language: Annotated[Language, Field(description="Language of the answer.")]
+    sources: Annotated[
+        list[RetrievedDocument],
+        Field(description="Top-K source chunks used to generate the answer."),
+    ]
+    model_note: str = ""</code></pre>
+
+    <h3 id="s-helpers">3.7 app/utils/helpers.py</h3>
+    <pre><code class="language-python">import uuid
+
+
+def generate_doc_id() -&gt; str:
+    return str(uuid.uuid4())
+
+
+def chunk_text(text: str, chunk_size: int = 512, overlap: int = 50) -&gt; list[str]:
+    words = text.split()
+
+    if not words:
+        return []
+
+    if len(words) &lt;= chunk_size:
+        return [text]
+
+    chunks = []
+    start = 0
+    while start &lt; len(words):
+        end = min(start + chunk_size, len(words))
+        chunks.append(" ".join(words[start:end]))
+        if end == len(words):
+            break
+        # Step forward by chunk_size - overlap so consecutive chunks share context.
+        start += chunk_size - overlap
+
+    return chunks
+
+
+def sanitise_filename(filename: str) -&gt; str:
+    safe = filename.replace("/", "_").replace("\\", "_").replace("\x00", "")
+    return safe or "unnamed"</code></pre>
+
+    <h3 id="s-embedding">3.8 app/services/embedding.py</h3>
+    <pre><code class="language-python">import logging
+from functools import lru_cache
+
+import numpy as np
+from sentence_transformers import SentenceTransformer
+
+from app.config import get_settings
+
+logger = logging.getLogger(__name__)
+
+
+class EmbeddingService:
+    def __init__(self, model_name: str) -&gt; None:
+        logger.info("Loading embedding model: %s", model_name)
+        self._model = SentenceTransformer(model_name)
+        self._dimension = self._model.get_sentence_embedding_dimension()
+        logger.info("Embedding model loaded. Dimension: %d", self._dimension)
+
+    @property
+    def dimension(self) -&gt; int:
+        return self._dimension
+
+    def encode(self, texts: list[str]) -&gt; np.ndarray:
+        if not texts:
+            return np.empty((0, self._dimension), dtype=np.float32)
+        vectors = self._model.encode(
+            texts,
+            convert_to_numpy=True,
+            normalize_embeddings=True,
+            show_progress_bar=False,
+        )
+        return vectors.astype(np.float32)
+
+    def encode_single(self, text: str) -&gt; np.ndarray:
+        return self.encode([text])[0]
+
+
+@lru_cache(maxsize=1)
+def get_embedding_service() -&gt; EmbeddingService:
+    settings = get_settings()
+    return EmbeddingService(model_name=settings.embedding_model)</code></pre>
+
+    <h3 id="s-language">3.9 app/services/language.py</h3>
+    <pre><code class="language-python">import logging
+
+from langdetect import LangDetectException, detect
+
+from app.config import get_settings
+
+logger = logging.getLogger(__name__)
+SUPPORTED_LANGUAGES = {"en", "ja"}
+
+
+class LanguageDetector:
+    def detect(self, text: str) -&gt; str:
+        if not text or len(text.strip()) &lt; 10:
+            logger.warning("Text too short for reliable detection. Defaulting to 'en'.")
+            return "en"
+        try:
+            detected = detect(text)
+            if detected not in SUPPORTED_LANGUAGES:
+                logger.warning("Detected '%s' not supported. Defaulting to 'en'.", detected)
+                return "en"
+            return detected
+        except LangDetectException as exc:
+            logger.warning("Language detection failed: %s. Defaulting to 'en'.", exc)
+            return "en"
+
+
+class MockTranslator:
+    """Offline stub used in CI and when the Google API is unavailable."""
+    def translate(self, text: str, target_language: str, source_language: str | None = None) -&gt; str:
+        logger.debug("MockTranslator: no real translation performed.")
+        return f"[MOCK:{target_language.upper()}] {text}"
+
+
+class GoogleTranslator:
+    def __init__(self) -&gt; None:
+        try:
+            from googletrans import Translator  # type: ignore[import]
+            self._translator = Translator()
+        except ImportError as exc:
+            raise ImportError(
+                "googletrans is required for the 'google' translation backend."
+            ) from exc
+
+    def translate(self, text: str, target_language: str, source_language: str | None = None) -&gt; str:
+        try:
+            result = self._translator.translate(text, dest=target_language, src=source_language or "auto")
+            return result.text
+        except Exception as exc:
+            logger.error("Google Translate call failed: %s. Returning original text.", exc)
+            return text
+
+
+def get_language_detector() -&gt; LanguageDetector:
+    return LanguageDetector()
+
+
+def get_translator() -&gt; MockTranslator | GoogleTranslator:
+    settings = get_settings()
+    backend = settings.translation_backend.lower()
+    if backend == "google":
+        logger.info("Using GoogleTranslator backend.")
+        return GoogleTranslator()
+    if backend != "mock":
+        logger.warning("Unknown TRANSLATION_BACKEND='%s'. Falling back to 'mock'.", backend)
+    logger.info("Using MockTranslator backend.")
+    return MockTranslator()</code></pre>
+
+    <h3 id="s-vectorstore">3.10 app/services/vector_store.py</h3>
+    <pre><code class="language-python">import json
+import logging
+import os
+from pathlib import Path
+from typing import Any
+
+import faiss
+import numpy as np
+
+from app.config import get_settings
+
+logger = logging.getLogger(__name__)
+
+
+class VectorStore:
+    """FAISS flat index paired with a JSON metadata sidecar."""
+
+    def __init__(self, index_path: str, metadata_path: str, dimension: int) -&gt; None:
+        self._index_path = Path(index_path)
+        self._metadata_path = Path(metadata_path)
+        self._dimension = dimension
+        self._metadata: dict[int, dict[str, Any]] = {}
+        self._index = self._load_or_create_index()
+        self._load_metadata()
+
+    def _load_or_create_index(self) -&gt; faiss.IndexFlatIP:
+        if self._index_path.exists():
+            return faiss.read_index(str(self._index_path))
+        self._index_path.parent.mkdir(parents=True, exist_ok=True)
+        return faiss.IndexFlatIP(self._dimension)
+
+    def _load_metadata(self) -&gt; None:
+        if self._metadata_path.exists():
+            with open(self._metadata_path, encoding="utf-8") as f:
+                raw = json.load(f)
+            self._metadata = {int(k): v for k, v in raw.items()}
+
+    def add(self, vectors: np.ndarray, doc_id: str, filename: str,
+            chunks: list[str], language: str) -&gt; None:
+        if vectors.shape[0] == 0:
+            return
+        start_id = self._index.ntotal
+        self._index.add(vectors)
+        for i, chunk in enumerate(chunks):
+            self._metadata[start_id + i] = {
+                "doc_id": doc_id, "filename": filename,
+                "chunk_index": i, "content": chunk, "language": language,
+            }
+        self._persist()
+
+    def search(self, query_vector: np.ndarray, top_k: int) -&gt; list[dict[str, Any]]:
+        if self._index.ntotal == 0:
+            return []
+        q = query_vector.reshape(1, -1).astype(np.float32)
+        actual_k = min(top_k, self._index.ntotal)
+        scores, indices = self._index.search(q, actual_k)
+        results = []
+        for score, idx in zip(scores[0], indices[0], strict=False):
+            if idx == -1:
+                continue
+            meta = dict(self._metadata[int(idx)])
+            meta["similarity_score"] = float(max(0.0, min(1.0, score)))
+            results.append(meta)
+        return results
+
+    @property
+    def total_vectors(self) -&gt; int:
+        return self._index.ntotal
+
+    def _persist(self) -&gt; None:
+        faiss.write_index(self._index, str(self._index_path))
+        tmp_path = self._metadata_path.with_suffix(".tmp")
+        self._metadata_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            json.dump(self._metadata, f, ensure_ascii=False, indent=2)
+        os.replace(tmp_path, self._metadata_path)
+
+
+_vector_store: VectorStore | None = None
+
+
+def get_vector_store(dimension: int | None = None) -&gt; VectorStore:
+    global _vector_store
+    if _vector_store is None:
+        if dimension is None:
+            raise RuntimeError("VectorStore has not been initialised yet. Pass dimension= on the first call.")
+        settings = get_settings()
+        _vector_store = VectorStore(
+            index_path=settings.faiss_index_path,
+            metadata_path=settings.faiss_metadata_path,
+            dimension=dimension,
+        )
+    return _vector_store</code></pre>
+
+    <h3 id="s-generator">3.11 app/services/generator.py</h3>
+    <pre><code class="language-python">import logging
+from functools import lru_cache
+from typing import Any
+
+from app.config import get_settings
+from app.models.schemas import GenerateResponse, Language, RetrievedDocument
+from app.services.language import get_language_detector, get_translator
+
+logger = logging.getLogger(__name__)
+
+SYSTEM_PROMPT = (
+    "You are a clinical knowledge assistant. Answer the user's question using only "
+    "the provided source documents. Be concise and precise. If the documents do not "
+    "contain enough information to answer, say so clearly. Do not invent clinical facts."
+)
+
+
+class GeneratorService:
+    def __init__(self) -&gt; None:
+        self._detector = get_language_detector()
+        self._translator = get_translator()
+        self._gemini = _load_gemini_client()
+
+    def generate(self, query: str, retrieved_docs: list[RetrievedDocument],
+                 output_language: Language | None = None) -&gt; GenerateResponse:
+        detected_query_lang = self._detector.detect(query)
+        target_lang_code = output_language.value if output_language else detected_query_lang
+        context = self._build_context(retrieved_docs)
+        raw_answer, used_llm = self._generate_answer(query=query, context=context)
+        if target_lang_code != "en":
+            final_answer = self._translator.translate(raw_answer, target_language=target_lang_code, source_language="en")
+        else:
+            final_answer = raw_answer
+        model_note = (
+            f"Generated by {get_settings().gemini_model}." if used_llm
+            else "Mock response — set GEMINI_API_KEY to enable a real LLM."
+        )
+        return GenerateResponse(
+            query=query, answer=final_answer,
+            output_language=Language(target_lang_code),
+            sources=retrieved_docs, model_note=model_note,
+        )
+
+    def _build_context(self, docs: list[RetrievedDocument]) -&gt; str:
+        if not docs:
+            return "No relevant documents were found in the knowledge base."
+        parts = [f"[{i}] Source: {doc.filename} (similarity: {doc.similarity_score:.2f})\n{doc.content}"
+                 for i, doc in enumerate(docs, start=1)]
+        return "\n\n".join(parts)
+
+    def _generate_answer(self, query: str, context: str) -&gt; tuple[str, bool]:
+        if self._gemini is not None:
+            answer = _call_gemini(self._gemini, query, context)
+            if answer is not None:
+                return answer, True
+        return _mock_answer(query, context), False
+
+
+def _load_gemini_client():
+    settings = get_settings()
+    if not settings.gemini_api_key:
+        logger.info("GEMINI_API_KEY not set — using mock generator.")
+        return None
+    try:
+        from google import genai
+        client = genai.Client(api_key=settings.gemini_api_key)
+        logger.info("Gemini client initialised (model: %s).", settings.gemini_model)
+        return client
+    except Exception as exc:
+        logger.warning("Failed to initialise Gemini client: %s. Falling back to mock.", exc)
+        return None
+
+
+def _call_gemini(client: Any, query: str, context: str) -&gt; str | None:
+    settings = get_settings()
+    prompt = f"{SYSTEM_PROMPT}\n\nSource documents:\n{context}\n\nQuestion: {query}"
+    try:
+        response = client.models.generate_content(model=settings.gemini_model, contents=prompt)
+        return response.text
+    except Exception as exc:
+        logger.error("Gemini API call failed: %s. Falling back to mock answer.", exc)
+        return None
+
+
+def _mock_answer(query: str, context: str) -&gt; str:
+    preview = query[:80] + ("..." if len(query) &gt; 80 else "")
+    return (
+        f"[MOCK RESPONSE — NOT REAL CLINICAL GUIDANCE]\n\nQuery: {preview}\n\n"
+        f"Based on the retrieved context, here is a synthesised summary:\n\n{context}\n\n"
+        f"In a production system, a language model would synthesise the above "
+        f"sources into a coherent, evidence-based clinical recommendation."
+    )
+
+
+@lru_cache(maxsize=1)
+def get_generator_service() -&gt; GeneratorService:
+    """Return the singleton GeneratorService (Gemini client is created once)."""
+    return GeneratorService()</code></pre>
+
+    <h3 id="s-ingest">3.12 app/routers/ingest.py</h3>
+    <pre><code class="language-python">import asyncio
+import logging
+
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+
+from app.dependencies import verify_api_key
+from app.models.schemas import IngestResponse, Language
+from app.services.embedding import get_embedding_service
+from app.services.language import get_language_detector
+from app.services.vector_store import get_vector_store
+from app.utils.helpers import chunk_text, generate_doc_id, sanitise_filename
+
+logger = logging.getLogger(__name__)
+router = APIRouter(prefix="/ingest", tags=["Ingestion"])
+
+
+@router.post("", response_model=IngestResponse, status_code=status.HTTP_201_CREATED,
+             summary="Ingest a document")
+async def ingest_document(
+    file: UploadFile = File(..., description="A plain-text (.txt) document to ingest."),
+    _api_key: str = Depends(verify_api_key),
+) -&gt; IngestResponse:
+    safe_filename = sanitise_filename(file.filename or "upload.txt")
+    if not safe_filename.lower().endswith(".txt"):
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                            detail="Only .txt files are accepted.")
+    raw_bytes = await file.read()
+    try:
+        text = raw_bytes.decode("utf-8")
+    except UnicodeDecodeError:
+        text = raw_bytes.decode("utf-8", errors="replace")
+    if not text.strip():
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                            detail="The uploaded file is empty.")
+    detector = get_language_detector()
+    detected_lang = detector.detect(text)
+    chunks = chunk_text(text, chunk_size=512, overlap=50)
+    if not chunks:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                            detail="Could not extract any text chunks from the uploaded file.")
+    embedding_svc = get_embedding_service()
+    vectors = await asyncio.to_thread(embedding_svc.encode, chunks)
+    doc_id = generate_doc_id()
+    vector_store = get_vector_store(dimension=embedding_svc.dimension)
+    vector_store.add(vectors=vectors, doc_id=doc_id, filename=safe_filename,
+                     chunks=chunks, language=detected_lang)
+    return IngestResponse(doc_id=doc_id, filename=safe_filename,
+                          detected_language=Language(detected_lang), chunk_count=len(chunks))</code></pre>
+
+    <h3 id="s-retrieve">3.13 app/routers/retrieve.py</h3>
+    <pre><code class="language-python">import asyncio
+import logging
+
+from fastapi import APIRouter, Depends, HTTPException, status
+
+from app.config import get_settings
+from app.dependencies import verify_api_key
+from app.models.schemas import Language, RetrievedDocument, RetrieveRequest, RetrieveResponse
+from app.services.embedding import get_embedding_service
+from app.services.vector_store import get_vector_store
+
+logger = logging.getLogger(__name__)
+router = APIRouter(prefix="/retrieve", tags=["Retrieval"])
+
+
+@router.post("", response_model=RetrieveResponse, summary="Retrieve relevant documents")
+async def retrieve_documents(request: RetrieveRequest,
+                             _api_key: str = Depends(verify_api_key)) -&gt; RetrieveResponse:
+    settings = get_settings()
+    embedding_svc = get_embedding_service()
+    query_vector = await asyncio.to_thread(embedding_svc.encode_single, request.query)
+    vector_store = get_vector_store(dimension=embedding_svc.dimension)
+    if vector_store.total_vectors == 0:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                            detail="The knowledge base is empty. Please ingest documents first.")
+    raw_results = vector_store.search(query_vector=query_vector, top_k=settings.top_k)
+    results = [
+        RetrievedDocument(doc_id=r["doc_id"], filename=r["filename"],
+                          chunk_index=r["chunk_index"], content=r["content"],
+                          similarity_score=r["similarity_score"], language=Language(r["language"]))
+        for r in raw_results
+    ]
+    return RetrieveResponse(query=request.query, results=results, total_results=len(results))</code></pre>
+
+    <h3 id="s-generate">3.14 app/routers/generate.py</h3>
+    <pre><code class="language-python">import asyncio
+import logging
+
+from fastapi import APIRouter, Depends, HTTPException, status
+
+from app.config import get_settings
+from app.dependencies import verify_api_key
+from app.models.schemas import GenerateRequest, GenerateResponse, Language, RetrievedDocument
+from app.services.embedding import get_embedding_service
+from app.services.generator import get_generator_service
+from app.services.vector_store import get_vector_store
+
+logger = logging.getLogger(__name__)
+router = APIRouter(prefix="/generate", tags=["Generation"])
+
+
+@router.post(
+    "",
+    response_model=GenerateResponse,
+    summary="Generate a clinical answer",
+    description=(
+        "Retrieve the most relevant document chunks and synthesise them into a "
+        "structured clinical answer.  Uses the Gemini API when GEMINI_API_KEY is "
+        "configured; falls back to a clearly-labelled mock response otherwise.  "
+        "Set output_language to 'en' or 'ja' to force a specific output language; "
+        "defaults to mirroring the query language."
+    ),
+)
+async def generate_answer(request: GenerateRequest,
+                          _api_key: str = Depends(verify_api_key)) -&gt; GenerateResponse:
+    settings = get_settings()
+    embedding_svc = get_embedding_service()
+    vector_store = get_vector_store(dimension=embedding_svc.dimension)
+    if vector_store.total_vectors == 0:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                            detail="The knowledge base is empty. Please ingest documents first.")
+    query_vector = await asyncio.to_thread(embedding_svc.encode_single, request.query)
+    raw_results = vector_store.search(query_vector=query_vector, top_k=settings.top_k)
+    retrieved_docs = [
+        RetrievedDocument(doc_id=r["doc_id"], filename=r["filename"],
+                          chunk_index=r["chunk_index"], content=r["content"],
+                          similarity_score=r["similarity_score"], language=Language(r["language"]))
+        for r in raw_results
+    ]
+    generator = get_generator_service()
+    response = generator.generate(query=request.query, retrieved_docs=retrieved_docs,
+                                  output_language=request.output_language)
+    return response</code></pre>
+
+    <!-- ═══════════════════════════════════════════════════════ ENDPOINTS ══ -->
+    <h2 id="s-endpoints">4. HTTP Endpoints Summary</h2>
+    <span class="section-label">All routes require the <code>X-API-Key</code> header except
+        <code>GET /health</code></span>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Method</th>
+                <th>Path</th>
+                <th>Auth</th>
+                <th>Request body</th>
+                <th>Success response</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="badge badge-get">GET</span></td>
+                <td><code>/health</code></td>
+                <td>None</td>
+                <td>—</td>
+                <td>200 <code>{"status":"ok"}</code></td>
+                <td>Liveness probe for Docker / k8s</td>
+            </tr>
+            <tr>
+                <td><span class="badge badge-post">POST</span></td>
+                <td><code>/ingest</code></td>
+                <td>X-API-Key</td>
+                <td>multipart/form-data (.txt file)</td>
+                <td>201 <code>IngestResponse</code></td>
+                <td>Chunk, embed and index a document</td>
+            </tr>
+            <tr>
+                <td><span class="badge badge-post">POST</span></td>
+                <td><code>/retrieve</code></td>
+                <td>X-API-Key</td>
+                <td><code>{"query": "..."}</code></td>
+                <td>200 <code>RetrieveResponse</code></td>
+                <td>Return top-K semantically similar chunks</td>
+            </tr>
+            <tr>
+                <td><span class="badge badge-post">POST</span></td>
+                <td><code>/generate</code></td>
+                <td>X-API-Key</td>
+                <td><code>{"query": "...", "output_language": "en|ja"}</code></td>
+                <td>200 <code>GenerateResponse</code></td>
+                <td>RAG answer via Gemini (or mock fallback)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Common error responses</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Status</th>
+                <th>When</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>403</td>
+                <td>Missing or invalid <code>X-API-Key</code> header</td>
+            </tr>
+            <tr>
+                <td>404</td>
+                <td>Knowledge base is empty (retrieve / generate before any ingest)</td>
+            </tr>
+            <tr>
+                <td>422</td>
+                <td>Non-.txt file, empty file, or Pydantic validation failure</td>
+            </tr>
+            <tr>
+                <td>500</td>
+                <td>Unhandled server error (logged with exc_info)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- ═══════════════════════════════════════════════════════ DEPLOYMENT ══ -->
+    <h2 id="s-deployment">5. Deployment</h2>
+    <span class="section-label">Docker-first; single-service design suitable for horizontal scaling</span>
+
+    <h3 id="s-docker">5.1 Dockerfile</h3>
+    <div class="note">Multi-stage build: <em>builder</em> installs dependencies; <em>runtime</em> copies only the
+        installed packages — no build tools, no cache. Result is ~200 MB leaner than a naive single-stage image. The
+        embedding model is baked in at build time so containers start cold without internet access.</div>
+    <pre><code class="language-dockerfile"># ─────────────────────────────────────────────────────────────────────────────
+# Dockerfile — Healthcare RAG Assistant
+# Multi-stage build | python:3.11-slim | non-root user | model baked in
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Stage 1: dependency builder ───────────────────────────────────────────────
+FROM python:3.11-slim AS builder
+
+WORKDIR /build
+
+RUN apt-get update &amp;&amp; apt-get install -y --no-install-recommends \
+        build-essential \
+    &amp;&amp; rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+
+
+# ── Stage 2: runtime image ────────────────────────────────────────────────────
+FROM python:3.11-slim AS runtime
+
+RUN useradd --create-home --shell /bin/bash appuser
+
+WORKDIR /app
+
+COPY --from=builder /install /usr/local
+COPY app/ ./app/
+
+# Pre-download embedding model so the container is self-contained.
+RUN python -c "\
+from sentence_transformers import SentenceTransformer; \
+SentenceTransformer('paraphrase-multilingual-MiniLM-L12-v2')" \
+    &amp;&amp; chown -R appuser:appuser /root
+
+RUN mkdir -p /app/data &amp;&amp; chown -R appuser:appuser /app
+
+USER appuser
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]</code></pre>
+
+    <h3 id="s-compose">5.2 docker-compose.yml</h3>
+    <div class="note">Intended for local development and integration testing. In production, add a reverse proxy, an
+        observability stack, and back the FAISS volume with a managed network disk.</div>
+    <pre><code class="language-yaml">services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+
+    image: healthcare-rag-assistant:latest
+
+    ports:
+      - "8000:8000"
+
+    environment:
+      API_KEY: ${API_KEY:-dev-key-change-me}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-paraphrase-multilingual-MiniLM-L12-v2}
+      FAISS_INDEX_PATH: /app/data/faiss.index
+      FAISS_METADATA_PATH: /app/data/metadata.json
+      TOP_K: ${TOP_K:-3}
+      TRANSLATION_BACKEND: ${TRANSLATION_BACKEND:-mock}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+
+    volumes:
+      - faiss_data:/app/data
+
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    restart: unless-stopped
+
+volumes:
+  faiss_data:
+    driver: local</code></pre>
+
+    <!-- ═══════════════════════════════════════════════════════ CI/CD ══ -->
+    <h2 id="s-cicd">6. CI/CD — GitHub Actions</h2>
+    <span class="section-label">.github/workflows/ci.yml — three sequential jobs: lint → test → docker build</span>
+
+    <h3>Pipeline overview</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Job</th>
+                <th>Tool</th>
+                <th>Runs after</th>
+                <th>Purpose</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>lint</code></td>
+                <td>ruff 0.4.4</td>
+                <td>—</td>
+                <td>Style, import order, PEP 8 violations</td>
+            </tr>
+            <tr>
+                <td><code>test</code></td>
+                <td>pytest + coverage</td>
+                <td>lint</td>
+                <td>Async integration tests; uploads <code>coverage.xml</code></td>
+            </tr>
+            <tr>
+                <td><code>docker-build</code></td>
+                <td>docker/build-push-action</td>
+                <td>test</td>
+                <td>Proves the image compiles; no push in this config</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <pre><code class="language-yaml">name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+env:
+  PYTHON_VERSION: "3.11"
+
+jobs:
+  # ── Job 1: Lint ──────────────────────────────────────────────────────────────
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-lint-${{ hashFiles('requirements.txt') }}
+          restore-keys: pip-lint-
+      - run: pip install ruff==0.4.4
+      - run: ruff check app/ tests/
+      - run: ruff format --check app/ tests/
+
+  # ── Job 2: Test ──────────────────────────────────────────────────────────────
+  test:
+    name: Test (pytest)
+    runs-on: ubuntu-latest
+    needs: lint
+    env:
+      API_KEY: test-ci-key-abc123
+      TRANSLATION_BACKEND: mock
+      FAISS_INDEX_PATH: /tmp/test_faiss.index
+      FAISS_METADATA_PATH: /tmp/test_metadata.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/huggingface
+          key: pip-hf-${{ hashFiles('requirements.txt') }}-miniLM-v2
+          restore-keys: pip-hf-
+      - run: pip install --no-cache-dir -r requirements.txt
+      - run: |
+          pytest tests/ \
+            --tb=short \
+            --cov=app \
+            --cov-report=term-missing \
+            --cov-report=xml:coverage.xml \
+            -v
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-report
+          path: coverage.xml
+
+  # ── Job 3: Docker build ───────────────────────────────────────────────────────
+  docker-build:
+    name: Docker build
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: false
+          tags: healthcare-rag-assistant:ci-${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          target: runtime</code></pre>
+
+    <!-- ═══════════════════════════════════════════════════════ DESIGN NOTES ══ -->
+    <h2 id="s-design">7. Design Notes</h2>
+    <span class="section-label">Scalability, modularity, and where this could go from here</span>
+
+    <p>The architecture was built around a pretty deliberate layering principle: routers handle HTTP concerns and
+        nothing else, services own the domain logic, and the FAISS/metadata layer is isolated behind a single
+        <code>VectorStore</code> class. That makes it straightforward to swap out pieces — if you wanted to replace
+        FAISS with Pinecone or Weaviate, that's a one-class change, and nothing in the routers has to know about it.
+        Same goes for the translation and LLM backends; they're pluggable by design, and the <code>mock</code> fallback
+        means the full pipeline actually runs in CI without any API keys.
+    </p>
+
+    <p>In terms of scaling, the obvious bottleneck is that FAISS lives in-process and on a local volume, which means a
+        single writer and no replica-safe reads out of the box. The current setup works fine as a single-replica
+        container, but to scale horizontally you'd want to move to a standalone vector database and back the data volume
+        with something network-attached. The embedding model being pre-baked into the Docker image was a conscious
+        tradeoff — cold starts are faster and you get air-gapped deployments for free, but it bloats the image. For
+        something like a hospital deployment where security constraints often mean no outbound internet, that's usually
+        the right call. If image size ever became a real concern, you could mount the model weights as a volume from a
+        shared artifact store instead.</p>
+
+    <!-- ═══════════════════════════════════════════════════════ AI DISCLOSURE ══ -->
+    <h2 id="s-ai">8. AI Usage Disclosure</h2>
+    <span class="section-label">Honest account of where AI assistance was used in this project</span>
+
+    <p>AI tools were used in the following areas of this project:</p>
+    <ul>
+        <li><strong>Backend scaffolding</strong> — initial project skeleton, file structure, and FastAPI boilerplate
+            were generated with AI assistance and then shaped to fit the requirements.</li>
+        <li><strong>Documentation and reporting</strong> — this document, along with other written reports, was produced
+            with AI assistance. The content, structure, and accuracy were reviewed and directed by me.</li>
+        <li><strong>Test generation</strong> — the <code>tests/</code> suite was largely AI-generated, covering the main
+            integration paths. Test design decisions (what to test, what stubs to use) were made by me.</li>
+        <li><strong>Scattered debugging assistance</strong> — AI was occasionally consulted during debugging, primarily
+            for quick lookups and error interpretation rather than writing code.</li>
+    </ul>
+    <p>The core work — understanding the requirements, making architectural decisions, building the RAG pipeline design,
+        working through the FAISS integration, choosing the embedding model, and ensuring the service actually functions
+        correctly end-to-end — was done by me. AI was a tool, not a co-author on the substance of the solution.</p>
+
+</body>
+
+</html>

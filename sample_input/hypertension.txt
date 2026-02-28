@@ -1,0 +1,10 @@
+Hypertension management guidelines specify a blood pressure target of below
+  130/80 mmHg for adults with established cardiovascular risk. First-line
+  antihypertensive medications include ACE inhibitors such as lisinopril and
+  ramipril, angiotensin-receptor blockers, thiazide diuretics, and calcium
+  channel blockers such as amlodipine. Beta-blockers including metoprolol
+  are reserved for patients with co-existing heart failure or post-myocardial
+  infarction. Resistant hypertension may require aldosterone antagonists such
+  as spironolactone as a fourth-line agent. Lifestyle modifications including
+  sodium restriction and aerobic exercise are recommended alongside
+  pharmacotherapy.

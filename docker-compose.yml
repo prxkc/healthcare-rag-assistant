@@ -1,0 +1,54 @@
+# docker-compose.yml
+# ─────────────────────────────────────────────────────────────────────────────
+# Local development and integration-test orchestration.
+#
+# Usage:
+#   docker compose up --build          # Start the service
+#   docker compose down -v             # Stop and remove volumes
+#
+# Note: docker-compose.yml is intentionally kept simple (single service).
+# In production, add a reverse proxy (nginx / Traefik), observability stack
+# (Prometheus + Grafana), and separate the FAISS volume to a managed disk.
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+
+    image: healthcare-rag-assistant:latest
+
+    ports:
+      - "8000:8000"
+
+    environment:
+      # Override in production via a secrets manager or Docker secrets.
+      # Never commit real keys to source control.
+      API_KEY: ${API_KEY:-dev-key-change-me}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-paraphrase-multilingual-MiniLM-L12-v2}
+      FAISS_INDEX_PATH: /app/data/faiss.index
+      FAISS_METADATA_PATH: /app/data/metadata.json
+      TOP_K: ${TOP_K:-3}
+      TRANSLATION_BACKEND: ${TRANSLATION_BACKEND:-mock}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+
+    volumes:
+      # Persist the FAISS index between container restarts.
+      # Replace with a named volume backed by a network disk in production.
+      - faiss_data:/app/data
+
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    restart: unless-stopped
+
+volumes:
+  faiss_data:
+    driver: local

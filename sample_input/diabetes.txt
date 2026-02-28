@@ -1,0 +1,9 @@
+Type 2 diabetes mellitus management guidelines recommend a target HbA1c of
+ less than 7% for most non-pregnant adults. First-line pharmacotherapy is
+  metformin unless contraindicated by reduced kidney function or
+  gastrointestinal intolerance. SGLT-2 inhibitors such as empagliflozin and
+  GLP-1 receptor agonists such as semaglutide are recommended as add-on
+  therapy for patients with established cardiovascular disease. Insulin
+  therapy should be initiated when oral agents fail to achieve glycaemic
+  targets. Annual screening for diabetic nephropathy, retinopathy, and
+  neuropathy is recommended for all patients with type 2 diabetes.

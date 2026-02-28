@@ -1,0 +1,63 @@
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+wheels/
+*.whl
+.eggs/
+
+# ── Virtual environments ──────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+
+# ── Testing & coverage ────────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.coveragerc
+
+# ── Environment / secrets ─────────────────────────────────────────────────────
+# Never commit real secrets. Use .env.example as the template.
+.env
+*.env.local
+*.env.production
+
+# ── FAISS data (runtime artefacts, not source code) ──────────────────────────
+data/faiss.index
+data/metadata.json
+# Keep the data/ directory itself via .gitkeep
+!data/.gitkeep
+
+# ── IDE / editor ──────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ── Docker ────────────────────────────────────────────────────────────────────
+# Don't ignore docker-compose.yml — it's checked in.
+# Ignore local override files that contain dev secrets.
+docker-compose.override.yml
+
+# ── HuggingFace model cache (large binary files) ──────────────────────────────
+# The model is baked into the Docker image; no need to version it.
+.cache/
+~/.cache/huggingface/
+
+# ── Ruff cache ────────────────────────────────────────────────────────────────
+.ruff_cache/
+
+# ── mypy ──────────────────────────────────────────────────────────────────────
+.mypy_cache/
+
